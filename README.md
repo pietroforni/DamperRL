@@ -29,19 +29,14 @@ Taking the time derivatives, we obtain the velocity components:
 
 $$
 \begin{aligned}
-\dot{x}_m &= \dot{x} + e\dot{\theta}\cos\theta,\\
-\dot{y}_m &= e\dot{\theta}\sin\theta.
+\dot{x}_m &= \dot{x} + e\dot{\theta}\cos\theta,\quad \dot{y}_m &= e\dot{\theta}\sin\theta.
 \end{aligned}
 $$
 
 ### 2. Kinetic Energy
 
 $$
-T_M = \frac{1}{2}M\dot{x}^2.
-$$
-
-$$
-T_m = \frac{1}{2}m
+T_M = \frac{1}{2}M\dot{x}^2, \quad T_m = \frac{1}{2}m
 \left(\dot{x}_m^2+\dot{y}_m^2\right) = \frac{1}{2}m
 \left[
 (\dot{x}+e\dot{\theta}\cos\theta)^2
