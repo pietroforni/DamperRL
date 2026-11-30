@@ -8,7 +8,7 @@ class Env():
         self.d_theta  = 0
         self.dd_theta = 0
 
-        self.x =      x         #pos cart
+        self.x   =      x         #pos cart
         self.d_x =      0
         self.dd_x=      0
 
@@ -56,6 +56,8 @@ class Env():
 
         state.d_x       += state.dd_x
         state.x         += state.d_x
+
+        state.time      += 1
 
         return state
 
