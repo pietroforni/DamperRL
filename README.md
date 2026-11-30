@@ -175,16 +175,16 @@ $$
 
 $$
 \begin{bmatrix}
-M+m & me\cos\theta\\
+M+m & me\cos\theta \cr
 me\cos\theta & me^2
 \end{bmatrix}
 \begin{bmatrix}
-\ddot{x}\\
+\ddot{x} \cr
 \ddot{\theta}
 \end{bmatrix}
 =
 \begin{bmatrix}
-F(t)-Kx+me\dot{\theta}^2\sin\theta\\
+F(t)-Kx+me\dot{\theta}^2\sin\theta \cr
 N(t)-mge\sin\theta
 \end{bmatrix}.
 $$
