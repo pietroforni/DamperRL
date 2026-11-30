@@ -100,7 +100,7 @@ N(t)
 \end{bmatrix}.
 $$
 
-The equations of motion:
+The general equations of motion:
 
 $$
 \frac{d}{dt}
@@ -111,25 +111,15 @@ $$
 
 ### 5. Equations of Motion
 
-#### Translational motion
-
-For the generalized coordinate $x$:
+#### Translational motion (x)
 
 $$
 \frac{\partial\mathcal{L}}{\partial\dot{x}}
-=(M+m)\dot{x}+me\dot{\theta}\cos\theta,
-$$
-
-$$
-\frac{d}{dt}
+=(M+m)\dot{x}+me\dot{\theta}\cos\theta, \quad \frac{d}{dt}
 \left(\frac{\partial\mathcal{L}}{\partial\dot{x}}\right)
 =(M+m)\ddot{x}
 +me\ddot{\theta}\cos\theta
--me\dot{\theta}^2\sin\theta,
-$$
-
-$$
-\frac{\partial\mathcal{L}}{\partial x}=-Kx.
+-me\dot{\theta}^2\sin\theta, \quad \frac{\partial\mathcal{L}}{\partial x}=-Kx.
 $$
 
 The resulting equation of motion is
@@ -143,30 +133,20 @@ $$
 }
 $$
 
-#### Rotational motion
-
-For the generalized coordinate $\theta$:
+#### Rotational motion ($\theta$)
 
 $$
 \frac{\partial\mathcal{L}}{\partial\dot{\theta}}
-=me\dot{x}\cos\theta+me^2\dot{\theta},
-$$
-
-$$
-\frac{d}{dt}
+=me\dot{x}\cos\theta+me^2\dot{\theta}, \quad \frac{d}{dt}
 \left(\frac{\partial\mathcal{L}}{\partial\dot{\theta}}\right)
 =me\ddot{x}\cos\theta
 -me\dot{x}\dot{\theta}\sin\theta
-+me^2\ddot{\theta},
-$$
-
-$$
-\frac{\partial\mathcal{L}}{\partial\theta}
++me^2\ddot{\theta}, \quad \frac{\partial\mathcal{L}}{\partial\theta}
 =-me\dot{x}\dot{\theta}\sin\theta
 -mge\sin\theta.
 $$
 
-After cancellation of the common terms, we obtain
+After cancellation, we obtain
 
 $$
 \boxed{
@@ -179,7 +159,7 @@ $$
 ### 6. Coupled Dynamical System
 
 The complete system is described by two coupled,
-nonlinear, second-order differential equations:
+nonlinear, second-order differential equations so they must be solved simultaneously
 
 $$
 \begin{cases}
@@ -192,11 +172,6 @@ me^2\ddot{\theta}
 +mge\sin\theta=N(t).
 \end{cases}
 $$
-
-Since both equations depend on the translational and angular
-accelerations, they must be solved simultaneously.
-
-Rearranging them into matrix form:
 
 $$
 \begin{bmatrix}
@@ -214,9 +189,7 @@ N(t)-mge\sin\theta
 \end{bmatrix}.
 $$
 
-### 7. Explicit Form of the Accelerations
-
-Inverting the mass matrix gives the translational acceleration
+We can invert the mass matrix and make it explicit on the other side isolating the free coordinates:
 
 $$
 \boxed{
@@ -230,8 +203,6 @@ me^2\left(F(t)-Kx+me\dot{\theta}^2\sin\theta\right)
 }
 $$
 
-and the angular acceleration
-
 $$
 \boxed{
 \ddot{\theta}=
@@ -244,7 +215,7 @@ $$
 }
 $$
 
-For convenience, we introduce
+For convenience, we introduce the determinant [which is positive for $M,m,e>0$, so the mass matrix is invertible for any angular position, really good for us :) ]
 
 $$
 \begin{aligned}
@@ -254,7 +225,7 @@ b_2 &= N(t)-mge\sin\theta.
 \end{aligned}
 $$
 
-The accelerations can then be written more compactly as
+So:
 
 $$
 \boxed{
@@ -264,47 +235,3 @@ $$
 \end{aligned}
 }
 $$
-
-The determinant can also be expressed as
-
-$$
-D=me^2(M+m\sin^2\theta),
-$$
-
-which is strictly positive for $M,m,e>0$.
-The mass matrix is therefore invertible for any angular position.
-
-### 8. State-Space Representation
-
-To prepare the system for numerical integration,
-we introduce the mechanical state vector
-
-$$
-\mathbf{s} =
-\begin{bmatrix}
-x\\
-\dot{x}\\
-\theta\\
-\dot{\theta}
-\end{bmatrix}.
-$$
-
-The second-order dynamical system can then be expressed
-as a system of first-order differential equations:
-
-$$
-\frac{d\mathbf{s}}{dt}
-=f(\mathbf{s},N,t)
-=
-\begin{bmatrix}
-\dot{x}\\
-\ddot{x}\\
-\dot{\theta}\\
-\ddot{\theta}
-\end{bmatrix}.
-$$
-
-The accelerations are evaluated from the current state,
-the applied torque and the external disturbance.
-This formulation provides the basis for the numerical
-simulation of the system.
