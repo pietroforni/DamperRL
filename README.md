@@ -21,8 +21,7 @@ frame is
 
 $$
 \begin{aligned}
-x_m &= x + e\sin\theta,\\
-y_m &= -e\cos\theta.
+x_m &= x + e\sin\theta,\quad y_m &= -e\cos\theta.
 \end{aligned}
 $$
 
@@ -81,16 +80,8 @@ $$
 
 ### 4. Lagrangian
 
-The Lagrangian is defined as
-
 $$
-\mathcal{L}=T-V,
-$$
-
-which gives
-
-$$
-\mathcal{L} =
+\mathcal{L}=T-V =
 \frac{1}{2}(M+m)\dot{x}^2
 +me\dot{x}\dot{\theta}\cos\theta
 +\frac{1}{2}me^2\dot{\theta}^2
@@ -114,7 +105,7 @@ N(t)
 \end{bmatrix}.
 $$
 
-The equations of motion follow from the Euler-Lagrange equations:
+The equations of motion:
 
 $$
 \frac{d}{dt}
