@@ -21,8 +21,8 @@ class Env():
 
         self.time=      0
 
-        self.state = {
-            'theta'     : self.theta,
+        self.state = { # essendo dizionario dopo devo accedere con [..] e non con state.m ...
+            'theta'     : self.theta, # possibile errore perche' non connesso a theta sopra se cambio
             'd_theta'   : self.d_theta,
             'dd_theta'  : self.dd_theta,
             'x'       : self.x,
@@ -44,7 +44,9 @@ class Env():
                 'd_x'    : self.d_x}
 
     @staticmethod
-    def integrator(state, action):
+    def integrator(state, action): # potremmo separare dinamica(calcolo di theta punto ...) da integrator
+        # questo che stiamo usando epr integrare e' metodo eulero implicito che ha dt=1 ma penso sia troppo grande
+        # come dt per questo sistema, io userei runge kutta (lo uso per la mia tesi) e inserire un dt
         
         me              = state.m * state.e
         D               = (state.M + state.m)(state.m * state.e**2) - (me * math.cos(state.theta))**2
@@ -61,7 +63,7 @@ class Env():
 
         return state
 
-
+    # dobbiamo fare dei test prima perche' in assenza di disturbo (la forzantre F), coppia (la N) e attrito (assumiamo no attrito), il sistema è conservativo quindi al derivata della energia deve essere nulla, se no abbiamo sbagliato a implementare sistema 
        
 
 
