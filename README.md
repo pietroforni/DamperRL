@@ -5,7 +5,7 @@ horizontally and connected to a spring of stiffness $K$.
 An eccentric point mass $m$ is mounted on the cart through
 a rigid, massless arm of length $e$.
 
-<img width="1468" height="998" alt="image" src="https://github.com/user-attachments/assets/f20a1b5a-8363-41c1-8752-bbbc6bc5cad6" />
+<img width="1268" height="998" alt="image" src="https://github.com/user-attachments/assets/f20a1b5a-8363-41c1-8752-bbbc6bc5cad6" />
 
 An external disturbance force $F(t)$ acts on the cart,
 while a controllable torque $N(t)$ is applied to the
