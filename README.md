@@ -158,35 +158,10 @@ $$
 
 ### 6. Coupled Dynamical System
 
-The complete system is described by two coupled,
-nonlinear, second-order differential equations so they must be solved simultaneously
+The complete system is described by two coupled, nonlinear, second-order differential equations so they must be solved simultaneously
 
 $$
-\begin{cases}
-(M+m)\ddot{x}
-+me\ddot{\theta}\cos\theta
--me\dot{\theta}^2\sin\theta
-+Kx=F(t),\\
-me^2\ddot{\theta}
-+me\ddot{x}\cos\theta
-+mge\sin\theta=N(t).
-\end{cases}
-$$
-
-$$
-\begin{bmatrix}
-M+m & me\cos\theta \cr
-me\cos\theta & me^2
-\end{bmatrix}
-\begin{bmatrix}
-\ddot{x} \cr
-\ddot{\theta}
-\end{bmatrix}
-=
-\begin{bmatrix}
-F(t)-Kx+me\dot{\theta}^2\sin\theta \cr
-N(t)-mge\sin\theta
-\end{bmatrix}.
+\begin{bmatrix} M+m & me\cos\theta \\ me\cos\theta & me^2 \end{bmatrix} \begin{bmatrix} \ddot{x} \\ \ddot{\theta} \end{bmatrix} = \begin{bmatrix} F(t)-Kx+me\dot{\theta}^2\sin\theta \\ N(t)-mge\sin\theta \end{bmatrix}.
 $$
 
 We can invert the mass matrix and make it explicit on the other side isolating the free coordinates:
