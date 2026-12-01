@@ -2,7 +2,7 @@ import math
 
 
 class Env():
-    def __init__(self, theta, x, F_t, M, m, K, e=1, g=9.81):
+    def __init__(self, theta=0, x=0, F_t= lambda t : 2*math.sin(t), M=10, m=1, K=10, e=1, g=9.81, delta_t=0.1):
 
         self.theta    = theta   #angle pendulum
         self.d_theta  = 0
@@ -17,12 +17,12 @@ class Env():
         self.m   =      m       #mass pendulum
         self.K   =      K       #spring stiffness 
         self.e   =      e       #lenght arm pendulum
-        self.g   =      g       #gavity
+        self.g   =      g       #gravity
 
-        self.delta_t  = 1
+        self.delta_t  = delta_t
         self.time     = 0
 
-        self.state = { # essendo dizionario dopo devo accedere con [..] e non con state.m ...
+        self.state = {
             'theta'     : self.theta, # possibile errore perche' non connesso a theta sopra se cambio
             'd_theta'   : self.d_theta,
             'dd_theta'  : self.dd_theta,
@@ -46,44 +46,49 @@ class Env():
                 'd_x'    : self.d_x}
 
     @staticmethod
-    def integrator(state, action): # potremmo separare dinamica(calcolo di theta punto ...) da integrator
-        # questo che stiamo usando epr integrare e' metodo eulero implicito che ha dt=1 ma penso sia troppo grande
-        # come dt per questo sistema, io userei runge kutta (lo uso per la mia tesi) e inserire un dt
-        
+    def dynamics(state, action):
         me              = state['m'] * state['e']
-        F_t             = state['F_t'](state['t'])
-        N_t             = state['delta_t'] * action #??????????????????????
+        F_t             = state['F_t'](state['time'])
+        N_t             = state['delta_t'] * action 
         
-        D               = (state['M'] + state['m'])(state['m'] * state['e']**2) - (me * math.cos(state['theta']))**2
+        D               = (state['M'] + state['m']) * (state['m'] * state['e']**2) - (me * math.cos(state['theta']))**2
         b_1             = F_t - state['K'] * state['x'] + me * state['d_theta']**2 * math.sin(state['theta'])
         b_2             = N_t - me * state['g'] * math.sin(state['theta'])
-        
 
         state['dd_x']      = (state['m'] * state['e']**2 * b_1 - me * math.cos(state['theta']) * b_2)/D
         state['dd_theta']  = ((state['M'] + state['m'])*b_2 - me * math.cos(state['theta']) * b_1)/D
-
-        #simplified euler
-        state['d_theta']   += state['dd_theta'] * state['delta_t']
-        state['theta']     += state['d_theta'] * state['delta_t']
-
-        state['d_x']       += state['dd_x'] * state['delta_t']
-        state['x']         += state['d_x'] * state['delta_t'] + 0.5 
+        
+        return state 
 
 
-        #in teoria questo è più corretto
-        """
+    @staticmethod
+    def integrator(state, action):
+    
+        state = Env.dynamics(state,action)
+        
         state['theta']     += state['d_theta']  * state['delta_t'] + 0.5 * state['dd_theta'] * state['delta_t']**2
         state['d_theta']   += state['dd_theta'] * state['delta_t']
         
         state['x']         += state['d_x']  * state['delta_t'] + 0.5 * state['dd_x'] * state['delta_t']**2
         state['d_x']       += state['dd_x'] * state['delta_t']
-        """
 
         state['time']      += state['delta_t']
 
         return state
 
-    # dobbiamo fare dei test prima perche' in assenza di disturbo (la forzantre F), coppia (la N) e attrito (assumiamo no attrito), il sistema è conservativo quindi al derivata della energia deve essere nulla, se no abbiamo sbagliato a implementare sistema 
-       
+
+def f_t(t):
+    return 0
+
+env = Env(x = 1, F_t=f_t)
+
+for i in range(10):
+    print(env.state['dd_x'], env.state['dd_theta'])
+    Env.integrator(env.state, 0)
+
+
+
+
+    
 
 
