@@ -1,4 +1,4 @@
-# DamperOS
+# DamperRL
 
 The system consists of a cart of mass $M$, constrained to move
 horizontally and connected to a spring of stiffness $K$.
