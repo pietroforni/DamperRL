@@ -5,13 +5,14 @@ import matplotlib.patches as patches
 
 from env import Env
 
-def visualize_env(steps=150, action=0, theta=0.2, x=1.0, F_t=lambda t: 0):
-    sim_env = Env(theta=theta, x=x, F_t=F_t)
+def visualize_env(steps=150, action=0, theta=3.14, x=1.0, F_t=lambda t: 0, n=1):
+    sim_env = Env(m= 100, theta=theta, x=x, F_t=F_t, delta_t=0.0001)
     history = []
 
-    for _ in range(steps):
+    for i in range(steps):
         s = sim_env.state
-        history.append((s['time'], s['x'], s['theta']))
+        if i % n == 0:  # keep one frame every n simulation steps
+            history.append((s['time'], s['x'], s['theta']))
         Env.integrator(s, action)
 
     arm_len = sim_env.state['e']
@@ -88,7 +89,7 @@ def visualize_env(steps=150, action=0, theta=0.2, x=1.0, F_t=lambda t: 0):
         time_text.set_text(f"t = {t:.2f} s | x = {cart_x:.2f} m | θ = {math.degrees(th):.1f}°")
         return cart_patch, spring_line, rod_line, bob_dot, trace_line, time_text
 
-    interval_ms = sim_env.state['delta_t'] * 1000
+    interval_ms = n * sim_env.state['delta_t'] * 1000
     ani = animation.FuncAnimation(
         fig, update, frames=len(history), interval=interval_ms, blit=True, repeat=True
     )
@@ -97,4 +98,4 @@ def visualize_env(steps=150, action=0, theta=0.2, x=1.0, F_t=lambda t: 0):
 
 
 if __name__ == '__main__':
-    visualize_env(steps=200)
+    visualize_env(steps=2000000, n=300)

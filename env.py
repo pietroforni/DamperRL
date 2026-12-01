@@ -23,7 +23,7 @@ class Env():
         self.time     = 0
 
         self.state = {
-            'theta'     : self.theta, # possibile errore perche' non connesso a theta sopra se cambio
+            'theta'     : self.theta, 
             'd_theta'   : self.d_theta,
             'dd_theta'  : self.dd_theta,
             'x'         : self.x,
@@ -96,7 +96,7 @@ if __name__ == '__main__':
     fig, (energy_ax, error_ax) = plt.subplots(2, 1, sharex=True)
     duration = 10
     for dt in (0.01, 0.001, 0.0001):
-        env = Env(x=1, F_t=f_t, delta_t=dt)
+        env = Env(x=2, theta=1, F_t=f_t, delta_t=dt)
         initial_energy = Env.energy(env.state)
         times = [0]
         energies = [initial_energy]
