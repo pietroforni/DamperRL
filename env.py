@@ -8,7 +8,7 @@ class Env():
         self.d_theta  = 0
         self.dd_theta = 0
 
-        self.x   =      x         #pos cart
+        self.x   =      x       #pos cart
         self.d_x =      0
         self.dd_x=      0
 
@@ -19,13 +19,14 @@ class Env():
         self.e   =      e       #lenght arm pendulum
         self.g   =      g       #gavity
 
-        self.time=      0
+        self.delta_t  = 1
+        self.time     = 0
 
         self.state = { # essendo dizionario dopo devo accedere con [..] e non con state.m ...
             'theta'     : self.theta, # possibile errore perche' non connesso a theta sopra se cambio
             'd_theta'   : self.d_theta,
             'dd_theta'  : self.dd_theta,
-            'x'       : self.x,
+            'x'         : self.x,
             'd_x'       : self.d_x,
             'dd_x'      : self.dd_x,
             'F_t'       : self.F_t,
@@ -34,7 +35,8 @@ class Env():
             'K'         : self.K,
             'e'         : self.e,
             'g'         : self.g,
-            'time'       :self.time,}
+            'delta_t'   : self.delta_t,
+            'time'      : self.time,}
 
         self.obs = {
                 'sin_theta': math.sin(self.theta),
@@ -48,18 +50,36 @@ class Env():
         # questo che stiamo usando epr integrare e' metodo eulero implicito che ha dt=1 ma penso sia troppo grande
         # come dt per questo sistema, io userei runge kutta (lo uso per la mia tesi) e inserire un dt
         
-        me              = state.m * state.e
-        D               = (state.M + state.m)(state.m * state.e**2) - (me * math.cos(state.theta))**2
-        state.dd_x      = ( (state.m * state.e**2)(me * state.d_theta**2 * math.sin(state.theta) - state.K * state.x - state) - me * math.cos(state.theta) * action )/D
-        state.dd_theta  = ( (state.M + state.m) * action - me * math.cos(state.theta)(me * state.d_theta**2 * math.sin(state.theta) - state.K * state.x) )/D
+        me              = state['m'] * state['e']
+        F_t             = state['F_t'](state['t'])
+        N_t             = state['delta_t'] * action #??????????????????????
+        
+        D               = (state['M'] + state['m'])(state['m'] * state['e']**2) - (me * math.cos(state['theta']))**2
+        b_1             = F_t - state['K'] * state['x'] + me * state['d_theta']**2 * math.sin(state['theta'])
+        b_2             = N_t - me * state['g'] * math.sin(state['theta'])
+        
 
-        state.d_theta   += state.dd_theta
-        state.theta     += state.d_theta
+        state['dd_x']      = (state['m'] * state['e']**2 * b_1 - me * math.cos(state['theta']) * b_2)/D
+        state['dd_theta']  = ((state['M'] + state['m'])*b_2 - me * math.cos(state['theta']) * b_1)/D
 
-        state.d_x       += state.dd_x
-        state.x         += state.d_x
+        #simplified euler
+        state['d_theta']   += state['dd_theta'] * state['delta_t']
+        state['theta']     += state['d_theta'] * state['delta_t']
 
-        state.time      += 1
+        state['d_x']       += state['dd_x'] * state['delta_t']
+        state['x']         += state['d_x'] * state['delta_t'] + 0.5 
+
+
+        #in teoria questo è più corretto
+        """
+        state['theta']     += state['d_theta']  * state['delta_t'] + 0.5 * state['dd_theta'] * state['delta_t']**2
+        state['d_theta']   += state['dd_theta'] * state['delta_t']
+        
+        state['x']         += state['d_x']  * state['delta_t'] + 0.5 * state['dd_x'] * state['delta_t']**2
+        state['d_x']       += state['dd_x'] * state['delta_t']
+        """
+
+        state['time']      += state['delta_t']
 
         return state
 
