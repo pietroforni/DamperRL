@@ -46,6 +46,16 @@ class Env():
                 'd_x'    : self.d_x}
 
     @staticmethod
+    def energy(state):
+        kinetic = (0.5 * (state['M'] + state['m']) * state['d_x']**2
+                   + 0.5 * state['m'] * state['e']**2 * state['d_theta']**2
+                   + state['m'] * state['e'] * math.cos(state['theta'])
+                   * state['d_x'] * state['d_theta'])
+        elastic = 0.5 * state['K'] * state['x']**2
+        gravitational = state['m'] * state['g'] * state['e'] * (1 - math.cos(state['theta']))
+        return kinetic + elastic + gravitational
+
+    @staticmethod
     def dynamics(state, action):
         me              = state['m'] * state['e']
         F_t             = state['F_t'](state['time'])
@@ -80,11 +90,35 @@ class Env():
 def f_t(t):
     return 0
 
-env = Env(x = 1, F_t=f_t)
+if __name__ == '__main__':
+    import matplotlib.pyplot as plt
 
-for i in range(10):
-    print(env.state['dd_x'], env.state['dd_theta'])
-    Env.integrator(env.state, 0)
+    fig, (energy_ax, error_ax) = plt.subplots(2, 1, sharex=True)
+    duration = 10
+    for dt in (0.01, 0.001, 0.0001):
+        env = Env(x=1, F_t=f_t, delta_t=dt)
+        initial_energy = Env.energy(env.state)
+        times = [0]
+        energies = [initial_energy]
+        errors = [0]
+        for i in range(round(duration / dt)):
+            Env.integrator(env.state, 0)
+            energy = Env.energy(env.state)
+            times.append((i + 1) * dt)
+            energies.append(energy)
+            errors.append(abs(energy - initial_energy) / abs(initial_energy))
+
+        print(f'dt = {dt:g}: maximum relative energy error = {max(errors):.6g}')
+        energy_ax.plot(times, energies, label=f'dt = {dt:g}')
+        error_ax.plot(times, errors, label=f'dt = {dt:g}')
+
+    energy_ax.set_ylabel('Total energy')
+    energy_ax.legend()
+    error_ax.set_xlabel('Time')
+    error_ax.set_ylabel('Relative energy error')
+    error_ax.legend()
+    fig.tight_layout()
+    plt.show()
 
 
 
