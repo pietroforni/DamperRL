@@ -103,8 +103,20 @@ class Policy():
         self.h_size = h_size,
         self.n_hidd_layers = n_hidd_layers
 
+        # W1 [input_size,h_size]
+        #n_hidd_layers x W2 [h_size,h_size]
+        #W3 [h_size, output_size]
+
     def forward(obs):
         return 0
+
+    def backward(loss):
+        return None
+
+
+def reinforce(trajectory):
+    loss = None
+    return  loss   
         
 
 if __name__ == '__main__':
