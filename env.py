@@ -2,7 +2,7 @@ import math
 
 
 class Env():
-    def __init__(self, theta=0, x=0, F_t= lambda t : 2*math.sin(t), M=10, m=1, K=10, e=1, g=9.81, delta_t=0.1):
+    def __init__(self, theta=0, x=0, F_t= lambda t : 0, M=10, m=1, K=10, e=1, g=9.81, delta_t=0.0001):
 
         self.theta    = theta   #angle pendulum
         self.d_theta  = 0
@@ -38,12 +38,13 @@ class Env():
             'delta_t'   : self.delta_t,
             'time'      : self.time,}
 
-        self.obs = {
-                'sin_theta': math.sin(self.theta),
-                'cos_theta': math.cos(self.theta),
-                'd_theta'  : self.d_theta, 
-                'x'      : self.x,
-                'd_x'    : self.d_x}
+    @staticmethod
+    def obs(state):
+        return {'sin_theta': math.sin(state['theta']),
+                'cos_theta': math.cos(state['theta']),
+                'd_theta'  : state['d_theta'], 
+                'x'      : state['x'],
+                'd_x'    : state['d_x']}
 
     @staticmethod
     def energy(state):
@@ -87,38 +88,51 @@ class Env():
         return state
 
 
-def f_t(t):
-    return 0
+    @staticmethod
+    def reward(state):
+        return - state['d_x']**2 - state['time']
+
+
+
+
+
+class Policy():
+    def __init__(self, input_size = 5, output_size = 1, h_size=32, n_hidd_layers= 2):
+        self.input_size = input_size,
+        self.output_size = output_size,
+        self.h_size = h_size,
+        self.n_hidd_layers = n_hidd_layers
+
+    def forward(obs):
+        return 0
+        
 
 if __name__ == '__main__':
-    import matplotlib.pyplot as plt
 
-    fig, (energy_ax, error_ax) = plt.subplots(2, 1, sharex=True)
-    duration = 10
-    for dt in (0.01, 0.001, 0.0001):
-        env = Env(x=2, theta=1, F_t=f_t, delta_t=dt)
-        initial_energy = Env.energy(env.state)
-        times = [0]
-        energies = [initial_energy]
-        errors = [0]
-        for i in range(round(duration / dt)):
-            Env.integrator(env.state, 0)
-            energy = Env.energy(env.state)
-            times.append((i + 1) * dt)
-            energies.append(energy)
-            errors.append(abs(energy - initial_energy) / abs(initial_energy))
+    env = Env(x= 0.1)
+    state = env.state
+    len_episode = 20 #seconds
 
-        print(f'dt = {dt:g}: maximum relative energy error = {max(errors):.6g}')
-        energy_ax.plot(times, energies, label=f'dt = {dt:g}')
-        error_ax.plot(times, errors, label=f'dt = {dt:g}')
+    policy = Policy()
 
-    energy_ax.set_ylabel('Total energy')
-    energy_ax.legend()
-    error_ax.set_xlabel('Time')
-    error_ax.set_ylabel('Relative energy error')
-    error_ax.legend()
-    fig.tight_layout()
-    plt.show()
+    #episode traj
+    observations = []
+    actions = []
+    rewards = []
+
+    for step in range(20/env.delta_t):
+        obs = env.obs(state)
+        action = policy.forward(obs)
+
+        state = env.integrator(state)
+        rew = env.reward(state)
+
+        observations.append(obs)
+        actions.append(action)
+        rewards.append(rew)
+
+
+
 
 
 
