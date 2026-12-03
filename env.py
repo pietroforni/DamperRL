@@ -1,5 +1,5 @@
 import math
-
+import numpy as np
 
 class Env():
     def __init__(self, theta=0, x=0, F_t= lambda t : 0, M=10, m=1, K=10, e=1, g=9.81, delta_t=0.0001):
@@ -40,11 +40,13 @@ class Env():
 
     @staticmethod
     def obs(state):
-        return {'sin_theta': math.sin(state['theta']),
+        """return {'sin_theta': math.sin(state['theta']),
                 'cos_theta': math.cos(state['theta']),
                 'd_theta'  : state['d_theta'], 
                 'x'      : state['x'],
-                'd_x'    : state['d_x']}
+                'd_x'    : state['d_x']}"""
+        
+        return np.array([math.sin(state['theta']), math.cos(state['theta']), state['d_theta'],state['x'],state['d_x']])
 
     @staticmethod
     def energy(state):
@@ -97,18 +99,31 @@ class Env():
 
 
 class Policy():
-    def __init__(self, input_size = 5, output_size = 1, h_size=32, n_hidd_layers= 2):
-        self.input_size = input_size,
-        self.output_size = output_size,
-        self.h_size = h_size,
-        self.n_hidd_layers = n_hidd_layers
+    def __init__(self, input_size = 5, output_size = 2, h_size=32):   
+        self.W1 = np.random.rand(input_size, h_size)
+        self.b1 = np.zeros(h_size)
+        self.W2 = 0.01 * np.random.rand(h_size, output_size) # this very small so that mu and log_std are near 0
+        self.b2 = np.array([0,-0.7])
 
+        #TODO: check if we want to be able to increase the number of hidden layers 
         # W1 [input_size,h_size]
         #n_hidd_layers x W2 [h_size,h_size]
         #W3 [h_size, output_size]
 
-    def forward(obs):
-        return 0
+    def relu(self, x):
+        return  x * (x > 0)
+    
+    def forward(self, obs):
+        h1 = self.W1 @ obs + self.b1
+        relu = self.relu(h1)
+        out = self.W2 @ relu + self.b2
+        return out
+
+    def action_sampled(self, obs):
+        mu, log_std = self.forward(obs)       
+        std = np.exp(log_std)
+        a = mu + std * np.random.randn(1)
+        return a, mu, log_std
 
     def backward(loss):
         return None
