@@ -211,14 +211,3 @@ $$
 }
 $$
 
-
-
-
-
-
-
-
-
-
-RL => REINFORCE
-<img width="1015" height="660" alt="image" src="https://github.com/user-attachments/assets/7057a535-de79-48d1-a38c-fe65556033cf" />
