@@ -62,7 +62,7 @@ class Env():
     def dynamics(state, action):
         me              = state['m'] * state['e']
         F_t             = state['F_t'](state['time'])
-        N_t             = state['delta_t'] * action 
+        N_t             = action 
         
         D               = (state['M'] + state['m']) * (state['m'] * state['e']**2) - (me * math.cos(state['theta']))**2
         b_1             = F_t - state['K'] * state['x'] + me * state['d_theta']**2 * math.sin(state['theta'])
@@ -96,14 +96,15 @@ class Env():
 
 
 
-
-
 class Policy():
     def __init__(self, input_size = 5, output_size = 2, h_size=32):   
         self.W1 = np.random.rand(input_size, h_size)
         self.b1 = np.zeros(h_size)
         self.W2 = 0.01 * np.random.rand(h_size, output_size) # this very small so that mu and log_std are near 0
         self.b2 = np.array([0,-0.7])
+
+        self.lr = 0.03
+        self.cache = []     # one entry per action_sampled() call, emptied by update()
 
         #TODO: check if we want to be able to increase the number of hidden layers 
         # W1 [input_size,h_size]
@@ -114,20 +115,51 @@ class Policy():
         return  x * (x > 0)
     
     def forward(self, obs):
-        h1 = self.W1 @ obs + self.b1
-        relu = self.relu(h1)
-        out = self.W2 @ relu + self.b2
-        return out
+        self.h1 = obs @ self.W1 + self.b1
+        self.a1 = self.relu(self.h1)
+        self.out = self.a1 @ self.W2 + self.b2
+        return self.out
 
     def action_sampled(self, obs):
-        mu, log_std = self.forward(obs)       
+        self.mu, self.log_std = self.forward(obs)       
+        self.std = np.exp(self.log_std)
+        self.a = self.mu + self.std * np.random.randn()
+        # self.h1, self.a1, ... are overwritten at the next step, so keep them for backward()
+        self.cache.append((obs, self.h1, self.a1, self.mu, self.std, self.a))
+        return self.a
+
+    def backward(self, t, G):
+        """Gradients of loss = -G * log_prob(action_t | obs_t), using the activations saved at step t.
+        The minus sign is there because update() does gradient descent."""
+        obs, h1, a1, mu, std, a = self.cache[t]
+        z = (a - mu) / std
+
+        # dloss/dout, with out = [mu, log_std]
+        d_out = -G * np.array([z / std, z**2 - 1])
+
+        # output layer: out = a1 @ W2 + b2
+        self.grad_W2 = np.outer(a1, d_out)
+        self.grad_b2 = d_out
+
+        # hidden layer: a1 = relu(h1), h1 = obs @ W1 + b1
+        d_h1 = (self.W2 @ d_out) * (h1 > 0)
+        self.grad_W1 = np.outer(obs, d_h1)
+        self.grad_b1 = d_h1
+
+
+
+    def update(self, grad_W1, grad_W2, grad_b1, grad_b2):
+        self.W1 -= self.lr * grad_W1
+        self.W2 -= self.lr * grad_W2
+        self.b1 -= self.lr * grad_b1
+        self.b2 -= self.lr * grad_b2
+        self.cache.clear()      # saved activations belong to the old weights
+
+    def action_prob(self, obs, action):
+        mu, log_std = self.forward(obs)
         std = np.exp(log_std)
-        a = mu + std * np.random.randn(1)
-        return a, mu, log_std
-
-    def backward(loss):
-        return None
-
+        log_prob = -0.5 * ((action - mu) / std)**2 - log_std - 0.5 * math.log(2*math.pi)
+        return log_prob
 
 def reinforce(trajectory):
     loss = None
@@ -136,28 +168,52 @@ def reinforce(trajectory):
 
 if __name__ == '__main__':
 
-    env = Env(x= 0.1)
-    state = env.state
     len_episode = 20 #seconds
-
+    gamma = 0.5
     policy = Policy()
 
-    #episode traj
-    observations = []
-    actions = []
-    rewards = []
+    for episode in range(1000):
+        env = Env(x= 0.1)
+        state = env.state
 
-    for step in range(20/env.delta_t):
-        obs = env.obs(state)
-        action = policy.forward(obs)
+        #episode traj
+        observations = []
+        actions = []
+        rewards = []
+        g = []
+        G = 0
 
-        state = env.integrator(state)
-        rew = env.reward(state)
+        # This is a complete episode (done with the same policy)
+        for step in range(int(len_episode/env.delta_t)):
+            obs = env.obs(state)
+            action = policy.action_sampled(obs)
 
-        observations.append(obs)
-        actions.append(action)
-        rewards.append(rew)
+            state = env.integrator(state, action)
+            rew = env.reward(state)
 
+            observations.append(obs)
+            actions.append(action)
+            rewards.append(rew)
+            num_steps = len(observations)
+
+        for r in reversed(rewards):
+            G = r + G * gamma
+            g.insert(0, G)
+
+        #Update policy
+        grads_W1 = 0
+        grads_W2 = 0
+        grads_b1 = 0
+        grads_b2 = 0
+        
+        for t in range(0, num_steps):
+            policy.backward(t, g[t])
+            grads_W1+=policy.grad_W1
+            grads_W2+=policy.grad_W2
+            grads_b1+=policy.grad_b1
+            grads_b2+=policy.grad_b2
+
+        policy.update(grads_W1/num_steps, grads_W2/num_steps, grads_b1/num_steps,grads_b2/num_steps)
 
 
 
