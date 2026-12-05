@@ -73,9 +73,8 @@ class Env():
         
         return state 
 
-
     @staticmethod
-    def integrator(state, action):
+    def integrator(state, action): # we assume constant acceleration during delta_t
     
         state = Env.dynamics(state,action)
         
@@ -89,10 +88,9 @@ class Env():
 
         return state
 
-
     @staticmethod
     def reward(state):
-        return - state['d_x']**2 - state['time']
+        return - state['d_x']**2 # - state['time'] , it is independent of the action, so it does not affect the policy gradient
 
 
 
@@ -124,7 +122,7 @@ class Policy():
         self.mu, self.log_std = self.forward(obs)       
         self.std = np.exp(self.log_std)
         self.a = self.mu + self.std * np.random.randn()
-        # self.h1, self.a1, ... are overwritten at the next step, so keep them for backward()
+        # self.h1, self.a1, ... are overwritten at every forward pass, so we keep them for backward()
         self.cache.append((obs, self.h1, self.a1, self.mu, self.std, self.a))
         return self.a
 
@@ -146,8 +144,6 @@ class Policy():
         self.grad_W1 = np.outer(obs, d_h1)
         self.grad_b1 = d_h1
 
-
-
     def update(self, grad_W1, grad_W2, grad_b1, grad_b2):
         self.W1 -= self.lr * grad_W1
         self.W2 -= self.lr * grad_W2
@@ -155,25 +151,17 @@ class Policy():
         self.b2 -= self.lr * grad_b2
         self.cache.clear()      # saved activations belong to the old weights
 
-    def action_prob(self, obs, action):
-        mu, log_std = self.forward(obs)
-        std = np.exp(log_std)
-        log_prob = -0.5 * ((action - mu) / std)**2 - log_std - 0.5 * math.log(2*math.pi)
-        return log_prob
 
-def reinforce(trajectory):
-    loss = None
-    return  loss   
-        
 
 if __name__ == '__main__':
 
     len_episode = 20 #seconds
+    agent_dt = 0.01
     gamma = 0.5
     policy = Policy()
 
     for episode in range(1000):
-        env = Env(x= 0.1)
+        env = Env(x=0.1)
         state = env.state
 
         #episode traj
@@ -182,24 +170,28 @@ if __name__ == '__main__':
         rewards = []
         g = []
         G = 0
+        n_physics_steps = int(len_episode/env.delta_t)
+        n_agent_steps = int(len_episode/agent_dt)
 
         # This is a complete episode (done with the same policy)
-        for step in range(int(len_episode/env.delta_t)):
+        for step in range(n_agent_steps):
             obs = env.obs(state)
             action = policy.action_sampled(obs)
 
-            state = env.integrator(state, action)
-            rew = env.reward(state)
+            rew = 0.0
+            for _ in range(int(n_physics_steps/n_agent_steps)):
+                state = env.integrator(state, action)
+                rew += env.reward(state) * env.delta_t 
 
             observations.append(obs)
             actions.append(action)
             rewards.append(rew)
-            num_steps = len(observations)
 
-        for r in reversed(rewards):
+        for r in reversed(rewards): # TODO: O(T^2) implementation, can be done in O(T) initilizing g to a 0 vector and updating it at each step
             G = r + G * gamma
             g.insert(0, G)
 
+        num_steps = len(g)
         #Update policy
         grads_W1 = 0
         grads_W2 = 0
@@ -215,11 +207,5 @@ if __name__ == '__main__':
 
         policy.update(grads_W1/num_steps, grads_W2/num_steps, grads_b1/num_steps,grads_b2/num_steps)
 
-
-
-
-
-
-    
 
 
