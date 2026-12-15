@@ -2,7 +2,7 @@
 
 **Can you damp a cart without putting an actuator on the track?** Mount a motor and an eccentric mass on the cart. Torque on the mass creates a horizontal reaction on the cart. Time that reaction against the cart's motion to draw energy out of the oscillation.
 
-![Cart displacement with zero torque and with the REINFORCE policy, from the same start](damping.png)
+![The cart with the motor off and with the REINFORCE policy, from the same start](damping.gif)
 
 The torque comes from a small neural network (5 inputs -> 32 ReLU -> mean and log std of a Gaussian) trained with REINFORCE in plain NumPy. With a **±5 N·m** torque limit, the policies of all three seeds cut RMS cart displacement by **72–73%** versus zero torque, on 33 starts not used in training, and improve every one of them.
 
@@ -12,7 +12,7 @@ With NumPy and Matplotlib installed:
 
 ```sh
 python training.py        # train seeds 0, 1, 2 (~3 min each), saves policy_best_seed*.npz
-python training.py demo   # compare them with zero torque, plot to damping.png (trains first if needed)
+python training.py demo   # compare them with zero torque, animation to damping.gif (trains first if needed)
 python viz.py             # animation of the cart and pendulum
 ```
 
@@ -24,6 +24,7 @@ python viz.py             # animation of the cart and pendulum
 Reward per second: $-(\dot{x}^2 + \omega^2 x^2) - c\,N^2$, the cart's vibration energy (divided by $(M+m)/2$) plus a small torque cost. Each update runs 32 episodes of 20 s: 8 random starts ($|x_0| \le 0.2$ m, $|\theta_0| \le 0.3$ rad), 4 episodes each. The baseline at each time step is the mean return of the other 3 episodes from the same start, and the advantages are divided by their std. The agent acts every 10 ms, $\gamma = 0.99995$, plain SGD with lr 1.
 
 What it needs to learn:
+
 - **Input scaling.** $x$ and $\dot{x}$ are ~0.1 while the other inputs are ~1, so the policy multiplies them by 10 (`obs_scale`). Without it the network barely sees the cart and ends up worse than zero torque after 300 updates.
 - **Zero-mean (He) initialisation** of the first layer: all-positive weights also learn with the scaling, but more erratically.
 - **A long horizon.** $\gamma \le 0.98$ at 10 ms steps learns to saturate the torque and pump the cart.
