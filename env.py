@@ -116,11 +116,14 @@ class Env():
 
 
 class Policy():
-    def __init__(self, input_size = 5, output_size = 2, h_size=32, log_std_min=-3.0, log_std_max=0.5):
-        self.W1 = np.random.rand(input_size, h_size)
+    def __init__(self, input_size = 5, output_size = 2, h_size=32, log_std_min=-3.0, log_std_max=0.5,
+                 obs_scale=(1, 1, 1, 10, 10)):
+        self.W1 = np.random.randn(input_size, h_size) * np.sqrt(2/input_size)  # He init: zero-mean, keeps the relu units varied
         self.b1 = np.zeros(h_size)
-        self.W2 = 0.01 * np.random.rand(h_size, output_size) # this very small so that mu and log_std are near 0
+        self.W2 = 0.01 * np.random.randn(h_size, output_size) # this very small so that mu and log_std are near 0
         self.b2 = np.array([0,-0.7])
+        # x and d_x are ~0.1 while the other inputs are ~1: without x10 the policy barely sees the cart and does not learn
+        self.obs_scale = np.array(obs_scale)
 
         self.lr = 1.0       # large because the advantages are normalised to std 1 (0.03 did not move at all)
         self.cache = []     # one entry per action_sampled() call, emptied by update()
@@ -139,7 +142,8 @@ class Policy():
         return  x * (x > 0)
     
     def forward(self, obs):
-        self.h1 = obs @ self.W1 + self.b1
+        self.obs = obs * self.obs_scale
+        self.h1 = self.obs @ self.W1 + self.b1
         self.a1 = self.relu(self.h1)
         self.out = self.a1 @ self.W2 + self.b2
         return self.out
@@ -154,7 +158,7 @@ class Policy():
         self.std = np.exp(self.log_std)
         self.a = self.mu + self.std * np.random.randn(*np.shape(self.mu))
         # self.h1, self.a1, ... are overwritten at every forward pass, so we keep them for backward()
-        self.cache.append((obs, self.h1, self.a1, self.mu, self.std, self.a, self.log_std_free))
+        self.cache.append((self.obs, self.h1, self.a1, self.mu, self.std, self.a, self.log_std_free))
         return self.a
 
     def mean_action(self, obs):
